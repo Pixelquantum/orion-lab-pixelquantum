@@ -32,27 +32,46 @@ loki.source.docker "containers" {
 }
 
 loki.process "orion_logs" {
-  // # TODO(lab-2a): ajouter les étapes stage.replace pour masquer les données sensibles dans les logs
+  stage.replace {
+    expression = "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
+    replace    = "[EMAIL_MASQUE]"
+  }
+
+  stage.replace {
+    expression = "(sk-[A-Za-z0-9_-]{16,})"
+    replace    = "[CLE_API_MASQUEE]"
+  }
+
+  stage.replace {
+    expression = "(\\b0[1-9][0-9]{8}\\b)"
+    replace    = "[TEL_MASQUE]"
+  }
 
   stage.json {
     expressions = {
       ts      = "ts",
       service = "service",
       msg     = "msg",
-      // # TODO(lab-2a): extraire les champs JSON nécessaires au tri et à la corrélation
+      level    = "level",
+      team     = "team",
+      version  = "version",
+      trace_id = "trace_id",
+      span_id  = "span_id",
     }
   }
 
   stage.labels {
     values = {
       service = "",
-      // # TODO(lab-2a): sélectionner les labels à faible cardinalité (budget <= 1 000 flux actifs)
+      level = "",
+      team  = "",
     }
   }
 
   stage.structured_metadata {
     values = {
-      // # TODO(lab-2a): attacher les champs à forte cardinalité (ex. trace_id) via stage.structured_metadata
+      trace_id = "",
+      span_id  = "",
     }
   }
 
